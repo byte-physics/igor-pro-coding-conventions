@@ -321,6 +321,67 @@ Reasons:
 - Shorter
 - Faster
 
+Faster wave initialization for waves
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+There exist two performance optimizations to initialize numeric waves with an own value.
+Generally a direct initialization in the same line as `Make` is the slowest approach.
+
+Bad:
+
+.. code-block:: igor
+
+   Make/D/N=(bigSize) wv = NaN
+
+Initialization with a constant value can be done with FastOp:
+
+.. code-block:: igor
+
+   // Initialization with a constant
+   Make/D/N=(bigSize) wv
+   FastOp wv = (NaN)
+
+When running in the main thread initialization can utilize `MultiThread`:
+
+.. code-block:: igor
+
+   Make/D/N=(bigSize) wv
+   MultiThread wv = myFunction(p)
+
+Here `myFunction` has to be a `threadsafe` function. MultiThread does not depend on the wave type.
+
+Reasons:
+
+- Faster to much faster
+
+Wave creation with same type
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+There are occasions where one has a function taking an input wave as argument
+and return an output wave of the same type. In most situations waves are created with `Make`.
+`Make` uses a combination of flags to set the wave type and `/Y=(type)` works only for numeric types.
+This would result in several cases to handle. Also the determination of the type of the input wave would require to call at least
+`WaveType` with mode 0 and mode 1.
+
+In such situations it is often much easier to use `Duplicate`.
+
+.. code-block:: igor
+
+   Function myFunc(WAVE input)
+
+       Duplicate/FREE input, output
+       // optional
+       Redimension/N=(newSize) output
+       Note/K output
+       // work with output wave
+
+   return output
+
+Reasons:
+
+- Much shorter
+- Implicitly creates the same type
+
 Avoid relying on the top window and prefer structure based GUI control procedures
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
